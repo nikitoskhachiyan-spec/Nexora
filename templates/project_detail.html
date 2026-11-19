@@ -1,0 +1,234 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ project.name }} — Nexora Assist{% endblock %}
+
+{% block content %}
+
+<section class="project-detail-page">
+
+    <a href="{{ url_for('projects') }}" class="project-back">
+        ← Все проекты
+    </a>
+
+    <!-- ШАПКА ПРОЕКТА -->
+
+    <div class="project-detail-header">
+
+        <div class="project-detail-icon">&lt;/&gt;</div>
+
+        <div class="project-detail-main">
+
+            <span class="project-label">NEXORA PROJECT</span>
+
+            <h1>{{ project.name }}</h1>
+
+            <p>{{ project.description }}</p>
+
+            <div class="project-tech">
+                {% for tech in project.technologies.split(',') %}
+                    {% if tech.strip() %}
+                        <span>{{ tech.strip() }}</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+        </div>
+
+        <div class="project-join">
+
+            {% if is_member %}
+
+                <span class="project-member-status">
+                    ✓ Ты участник проекта
+                </span>
+
+            {% else %}
+
+                <form method="POST"
+                      action="{{ url_for('join_project', project_id=project.id) }}">
+
+                    <button type="submit" class="project-join-btn">
+                        + Присоединиться
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+            {% set count = members|length %}
+<span>
+     {{ count }}
+    {% if count % 10 == 1 and count % 100 != 11 %}
+        участник
+    {% elif count % 10 in [2, 3, 4] and count % 100 not in [12, 13, 14] %}
+        участника
+    {% else %}
+        участников
+    {% endif %}
+</span>
+
+        </div>
+
+    </div>
+
+
+    <!-- ПРОГРЕСС -->
+
+    <div class="project-progress-card">
+
+        <div class="project-section-title">
+            <h2>Прогресс разработки</h2>
+            <strong>{{ progress }}%</strong>
+        </div>
+
+        <div class="project-progress-track">
+            <div class="project-progress-fill"
+                 style="width: {{ progress }}%">
+            </div>
+        </div>
+
+        <p>
+            Выполнено {{ completed_tasks }} из {{ total_tasks }} задач
+        </p>
+
+    </div>
+
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+
+    <div class="project-detail-grid">
+
+        <div class="project-main-column">
+
+            <!-- ОПИСАНИЕ -->
+
+            <div class="project-content-card">
+
+                <h2>О проекте</h2>
+
+                <p>{{ project.description }}</p>
+
+                <h3>Технологии</h3>
+
+                <div class="project-tech">
+                    {% for tech in project.technologies.split(',') %}
+                        {% if tech.strip() %}
+                            <span>{{ tech.strip() }}</span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+            </div>
+
+
+            <!-- ЗАДАЧИ -->
+
+            <div class="project-content-card">
+
+                <h2>Задачи проекта</h2>
+
+                {% if is_member %}
+
+                <form method="POST"
+                      action="{{ url_for('add_project_task', project_id=project.id) }}"
+                      class="project-task-form">
+
+                    <input name="title"
+                           placeholder="Новая задача..."
+                           required>
+
+                    <button type="submit">Добавить</button>
+
+                </form>
+
+                {% endif %}
+
+                <div class="project-tasks">
+
+                    {% for task in tasks %}
+
+                    <div class="project-task">
+
+                        {% if is_member %}
+
+                        <form method="POST"
+                              action="{{ url_for('toggle_project_task', project_id=project.id, task_id=task.id) }}">
+
+                            <button type="submit"
+                                    class="task-check {% if task.is_done %}done{% endif %}">
+                                {% if task.is_done %}✓{% else %}○{% endif %}
+                            </button>
+
+                        </form>
+
+                        {% else %}
+
+                        <span class="task-check {% if task.is_done %}done{% endif %}">
+                            {% if task.is_done %}✓{% else %}○{% endif %}
+                        </span>
+
+                        {% endif %}
+
+                        <span class="{% if task.is_done %}task-completed{% endif %}">
+                            {{ task.title }}
+                        </span>
+
+                    </div>
+
+                    {% else %}
+
+                    <p class="project-muted">
+                        Пока задач нет.
+                    </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- УЧАСТНИКИ -->
+
+        <aside class="project-content-card project-members-card">
+
+            <h2>Участники ({{ members|length }})</h2>
+
+            {% for member in members %}
+
+            <a href="{{ url_for('user_profile', user_id=member.id) }}"
+               class="project-member">
+
+                <div class="project-member-avatar">
+                    {% if member.avatar %}
+                        <img src="{{ url_for('static', filename=member.avatar) }}"
+                             alt="Аватар">
+                    {% else %}
+                        {{ member.username[0]|upper }}
+                    {% endif %}
+                </div>
+
+                <div>
+                    <strong>{{ member.username }}</strong>
+                    <small>{{ member.profession or 'Участник проекта' }}</small>
+                </div>
+
+            </a>
+
+            {% endfor %}
+
+            <div class="project-owner">
+                <span>Создатель проекта</span>
+                <strong>{{ project.owner_name }}</strong>
+            </div>
+
+        </aside>
+
+    </div>
+
+</section>
+
+{% endblock %}

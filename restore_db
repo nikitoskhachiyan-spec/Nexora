@@ -1,0 +1,82 @@
+
+import sqlite3
+import shutil
+import subprocess
+from pathlib import Path
+import shutil as file_utils
+
+# Путь к исходной базе Nexora
+SOURCE = Path(__file__).resolve().parent / "users.db"
+
+# Резервная копия и восстановленная база
+BACKUP = SOURCE.with_name("users_backup_original.db")
+RECOVERED = SOURCE.with_name("users_recovered.db")
+
+def restore():
+    if not SOURCE.exists():
+        print("ОШИБКА: users.db не найден.")
+        return
+
+    # Ищем консольную утилиту SQLite
+    sqlite_exe = file_utils.which("sqlite3")
+
+    if not sqlite_exe:
+        print("Не найдена утилита sqlite3.exe.")
+        print("Для восстановления нужна SQLite с командой .recover.")
+        return
+
+    # Не перезаписываем предыдущие копии
+    if BACKUP.exists() or RECOVERED.exists():
+        print("Файлы резервной или восстановленной базы уже существуют.")
+        print("Переименуй их, если хочешь повторить восстановление.")
+        return
+
+    print("Создаём резервную копию...")
+    shutil.copy2(SOURCE, BACKUP)
+
+    print("Пробуем восстановить данные...")
+
+    result = subprocess.run(
+        [sqlite_exe, str(SOURCE), ".recover"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace"
+    )
+
+    if result.returncode != 0 or not result.stdout.strip():
+        print("Не удалось выполнить восстановление.")
+        print(result.stderr)
+        return
+
+    try:
+        conn = sqlite3.connect(str(RECOVERED))
+        conn.executescript(result.stdout)
+        conn.commit()
+
+        tables = conn.execute("""
+            SELECT name
+            FROM sqlite_master
+            WHERE type = 'table'
+        """).fetchall()
+
+        print("\nВосстановление завершено!")
+        print("Найденные таблицы:")
+
+        for table in tables:
+            print("-", table[0])
+
+        for table in tables:
+            name = table[0].replace('"', '""')
+            count = conn.execute(
+                f'SELECT COUNT(*) FROM "{name}"'
+            ).fetchone()[0]
+            print(f"{name}: {count} записей")
+
+        conn.close()
+        print("\nНовая база:", RECOVERED)
+
+    except sqlite3.DatabaseError as error:
+        print("Ошибка при создании восстановленной базы:", error)
+
+restore()

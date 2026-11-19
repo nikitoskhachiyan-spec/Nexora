@@ -1,0 +1,93 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Проекты — Nexora Assist{% endblock %}
+
+{% block content %}
+
+<section class="projects-page">
+
+    <div class="projects-heading">
+        <span> NEXORA WORKSPACE </span>
+        <h1>Наши проекты</h1>
+        <p>Находи интересные идеи, собирай команду и создавай что-то новое.</p>
+    </div>
+
+    <div class="project-create">
+        <h2>Создать проект</h2>
+
+        <form method="POST" action="{{ url_for('projects') }}">
+
+            <input name="name"
+                   placeholder="Название проекта"
+                   required>
+
+            <textarea name="description"
+                      placeholder="Описание проекта"
+                      required></textarea>
+
+            <input name="technologies"
+                   placeholder="Технологии: Python, JavaScript, React">
+
+            <button type="submit">Создать проект +</button>
+
+        </form>
+    </div>
+
+    <h2 class="projects-list-title">Все проекты</h2>
+
+    <div class="projects-grid">
+
+        {% for project in projects %}
+
+        <article class="project-card">
+
+            <div class="project-card-icon"> &lt;/&gt; </div>
+
+            <h3>{{ project.name }}</h3>
+
+            <p>{{ project.description }}</p>
+
+            <div class="project-tech">
+                {% for tech in project.technologies.split(',') %}
+                    {% if tech.strip() %}
+                        <span>{{ tech.strip() }}</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <div class="project-card-info">
+                {% set count = project.members_count %}
+<span>
+     {{ count }}
+    {% if count % 10 == 1 and count % 100 != 11 %}
+        участник
+    {% elif count % 10 in [2, 3, 4] and count % 100 not in [12, 13, 14] %}
+        участника
+    {% else %}
+        участников
+    {% endif %}
+</span>
+                <span>📋 {{ project.tasks_count }} задач</span>
+            </div>
+
+            <a href="{{ url_for('project_detail', project_id=project.id) }}">
+                Открыть проект →
+            </a>
+
+        </article>
+
+        {% else %}
+
+        <div class="project-empty">
+            <h3>Пока нет проектов</h3>
+            <p>Создай первый проект и найди единомышленников!</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -19,6 +19,203 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 app.register_blueprint(auth)
 
+# ==========================================
+# СИСТЕМА ДОСТИЖЕНИЙ NEXORA
+# ==========================================
+
+ACHIEVEMENTS = [
+    ("profile_start", "Начало пути", "Создание профиля", 10, "profile_exists", 1),
+    ("about", "Открытая история", "Заполни раздел «О себе»", 15, "has_about", 1),
+    ("profession", "Специалист", "Укажи свою профессию", 15, "has_profession", 1),
+    ("skill_1", "Первый навык", "Добавь первый навык", 10, "skills", 1),
+    ("skill_3", "Набор навыков", "Добавь три навыка", 20, "skills", 3),
+    ("skill_5", "Мастер своего дела", "Добавь пять навыков", 30, "skills", 5),
+    ("portfolio", "Публичное портфолио", "Добавь ссылку на портфолио", 20, "has_portfolio", 1),
+    ("direction", "Определился с направлением", "Выбери направление проекта", 15, "has_direction", 1),
+    ("project_1", "Первый проект", "Создай первый проект", 30, "projects_created", 1),
+    ("project_3", "Создатель проектов", "Создай три проекта", 50, "projects_created", 3),
+    ("project_5", "Продуктивный разработчик", "Создай пять проектов", 75, "projects_created", 5),
+    ("project_10", "Архитектор идей", "Создай десять проектов", 120, "projects_created", 10),
+    ("join_1", "Первый напарник", "Присоединись к первому проекту", 25, "projects_joined", 1),
+    ("join_3", "Командный игрок", "Присоединись к трём проектам", 40, "projects_joined", 3),
+    ("join_5", "Надёжный партнёр", "Присоединись к пяти проектам", 60, "projects_joined", 5),
+    ("join_10", "Душа команды", "Присоединись к десяти проектам", 100, "projects_joined", 10),
+    ("task_1", "Первая задача", "Добавь первую задачу", 10, "tasks_total", 1),
+    ("task_5", "Постоянная работа", "Добавь пять задач", 30, "tasks_total", 5),
+    ("task_10", "Список дел", "Добавь десять задач", 50, "tasks_total", 10),
+    ("done_1", "Первое выполнение", "Выполни первую задачу", 15, "tasks_done", 1),
+    ("done_5", "Исполнитель", "Выполни пять задач", 35, "tasks_done", 5),
+    ("done_10", "Без остановки", "Выполни десять задач", 60, "tasks_done", 10),
+    ("done_25", "Мастер продуктивности", "Выполни 25 задач", 100, "tasks_done", 25),
+    ("message_1", "Первое сообщение", "Отправь первое сообщение в общий чат", 10, "messages", 1),
+    ("message_10", "Общительный", "Отправь десять сообщений в общий чат", 25, "messages", 10),
+    ("message_50", "Активное общение", "Отправь 50 сообщений в общий чат", 50, "messages", 50),
+    ("private_1", "Личная переписка", "Отправь первое личное сообщение", 15, "private_sent", 1),
+    ("private_10", "На связи", "Отправь десять личных сообщений", 40, "private_sent", 10),
+    ("team_1", "Командная разработка", "Участвуй в проекте с другими разработчиками", 75, "team_projects", 1),
+    ("veteran", "Ветеран Nexora", "Будь зарегистрирован на Nexora не менее 30 дней", 100, "account_days", 30),
+]
+
+
+def sync_achievements(user_id):
+
+    with get_db() as conn:
+
+        profile = conn.execute("""
+            SELECT * FROM profiles WHERE user_id = ?
+        """, (user_id,)).fetchone()
+
+        user = conn.execute("""
+            SELECT created_at FROM users WHERE id = ?
+        """, (user_id,)).fetchone()
+
+        if not user:
+            return
+
+        projects_created = conn.execute("""
+            SELECT COUNT(*) FROM projects WHERE owner_id = ?
+        """, (user_id,)).fetchone()[0]
+
+        projects_joined = conn.execute("""
+            SELECT COUNT(*)
+            FROM project_members pm
+            JOIN projects p ON p.id = pm.project_id
+            WHERE pm.user_id = ? AND p.owner_id != ?
+        """, (user_id, user_id)).fetchone()[0]
+
+        tasks_total = conn.execute("""
+            SELECT COUNT(DISTINCT t.id)
+            FROM project_tasks t
+            JOIN project_members pm ON pm.project_id = t.project_id
+            WHERE pm.user_id = ?
+        """, (user_id,)).fetchone()[0]
+
+        tasks_done = conn.execute("""
+            SELECT COUNT(DISTINCT t.id)
+            FROM project_tasks t
+            JOIN project_members pm ON pm.project_id = t.project_id
+            WHERE pm.user_id = ? AND t.is_done = 1
+        """, (user_id,)).fetchone()[0]
+
+        messages = conn.execute("""
+            SELECT COUNT(*) FROM messages WHERE user_id = ?
+        """, (user_id,)).fetchone()[0]
+
+        private_sent = conn.execute("""
+            SELECT COUNT(*) FROM private_messages WHERE sender_id = ?
+        """, (user_id,)).fetchone()[0]
+
+        team_projects = conn.execute("""
+            SELECT COUNT(*)
+            FROM (
+                SELECT pm.project_id
+                FROM project_members pm
+                JOIN project_members other
+                    ON other.project_id = pm.project_id
+                WHERE pm.user_id = ?
+                GROUP BY pm.project_id
+                HAVING COUNT(DISTINCT other.user_id) > 1
+            )
+        """, (user_id,)).fetchone()[0]
+
+        account_days = conn.execute("""
+            SELECT MAX(0, CAST(
+                julianday('now') - julianday(created_at) AS INTEGER
+            ))
+            FROM users WHERE id = ?
+        """, (user_id,)).fetchone()[0] or 0
+
+        skills = [
+            x.strip()
+            for x in (profile["skills"] or "").split(",")
+            if x.strip()
+        ] if profile else []
+
+        metrics = {
+            "profile_exists": int(profile is not None),
+            "has_about": int(bool(profile and profile["about"].strip())),
+            "has_profession": int(bool(profile and profile["profession"].strip())),
+            "skills": len(skills),
+            "has_portfolio": int(bool(profile and profile["portfolio_url"].strip())),
+            "has_direction": int(bool(profile and profile["projects"].strip())),
+            "projects_created": projects_created,
+            "projects_joined": projects_joined,
+            "tasks_total": tasks_total,
+            "tasks_done": tasks_done,
+            "messages": messages,
+            "private_sent": private_sent,
+            "team_projects": team_projects,
+            "account_days": account_days
+        }
+
+        for key, title, description, xp, metric, target in ACHIEVEMENTS:
+
+            if metrics.get(metric, 0) >= target:
+
+                conn.execute("""
+                    INSERT OR IGNORE INTO user_achievements
+                        (user_id, achievement_key, xp_awarded)
+                    VALUES (?, ?, ?)
+                """, (user_id, key, xp))
+
+
+def get_achievement_data(user_id):
+
+    sync_achievements(user_id)
+
+    with get_db() as conn:
+
+        earned_rows = conn.execute("""
+            SELECT achievement_key, earned_at
+            FROM user_achievements
+            WHERE user_id = ?
+        """, (user_id,)).fetchall()
+
+        xp = conn.execute("""
+            SELECT COALESCE(SUM(xp_awarded), 0)
+            FROM user_achievements
+            WHERE user_id = ?
+        """, (user_id,)).fetchone()[0]
+
+    earned = {
+        row["achievement_key"]: row["earned_at"]
+        for row in earned_rows
+    }
+
+    achievements = [
+        {
+            "key": key,
+            "title": title,
+            "description": description,
+            "xp": points,
+            "earned": key in earned,
+            "earned_at": earned.get(key)
+        }
+        for key, title, description, points, metric, target in ACHIEVEMENTS
+    ]
+
+    level = xp // 100 + 1
+    level_progress = xp % 100
+
+    return {
+        "achievements": achievements,
+        "total_xp": xp,
+        "user_level": level,
+        "level_progress": level_progress,
+        "earned_count": len(earned)
+    }
+
+
+# Обновляем достижения после действий пользователя.
+@app.before_request
+def update_achievements_before_request():
+
+    user_id = session.get("user_id")
+
+    if user_id:
+        sync_achievements(user_id)
+
+
 
 @app.context_processor
 def notification_context():
@@ -238,6 +435,236 @@ def about():
     return render_template('about.html')
 
 
+# СПИСОК ПРОЕКТОВ
+@app.route('/projects', methods=['GET', 'POST'])
+def projects():
+
+    if 'user_id' not in session:
+        return redirect(url_for('auth.login'))
+
+    if request.method == 'POST':
+
+        name = clean(request.form.get('name'))
+        description = clean(request.form.get('description'))
+        technologies = clean(request.form.get('technologies'))
+
+        if not name or not description:
+            flash('Заполни название и описание проекта.', 'error')
+            return redirect(url_for('projects'))
+
+        with get_db() as conn:
+
+            cursor = conn.execute("""
+                INSERT INTO projects
+                    (name, description, technologies, owner_id)
+                VALUES (?, ?, ?, ?)
+            """, (
+                name,
+                description,
+                technologies,
+                session['user_id']
+            ))
+
+            project_id = cursor.lastrowid
+
+            conn.execute("""
+                INSERT INTO project_members (project_id, user_id)
+                VALUES (?, ?)
+            """, (project_id, session['user_id']))
+
+        flash('Проект успешно создан!', 'success')
+
+        return redirect(url_for(
+            'project_detail',
+            project_id=project_id
+        ))
+
+    with get_db() as conn:
+        projects_list = conn.execute("""
+            SELECT
+                p.*,
+                u.username AS owner_name,
+                COUNT(DISTINCT pm.user_id) AS members_count,
+                COUNT(DISTINCT t.id) AS tasks_count
+            FROM projects p
+            JOIN users u ON u.id = p.owner_id
+            LEFT JOIN project_members pm
+                ON pm.project_id = p.id
+            LEFT JOIN project_tasks t
+                ON t.project_id = p.id
+            GROUP BY p.id
+            ORDER BY p.created_at DESC
+        """).fetchall()
+
+    return render_template(
+        'projects.html',
+        projects=projects_list
+    )
+
+
+# ОТДЕЛЬНАЯ СТРАНИЦА ПРОЕКТА
+@app.route('/projects/<int:project_id>')
+def project_detail(project_id):
+
+    if 'user_id' not in session:
+        return redirect(url_for('auth.login'))
+
+    current_user = session['user_id']
+
+    with get_db() as conn:
+
+        project = conn.execute("""
+            SELECT
+                p.*,
+                u.username AS owner_name
+            FROM projects p
+            JOIN users u ON u.id = p.owner_id
+            WHERE p.id = ?
+        """, (project_id,)).fetchone()
+
+        if project is None:
+            abort(404)
+
+        members = conn.execute("""
+            SELECT
+                u.id,
+                u.username,
+                pr.profession,
+                pr.avatar
+            FROM project_members pm
+            JOIN users u ON u.id = pm.user_id
+            LEFT JOIN profiles pr ON pr.user_id = u.id
+            WHERE pm.project_id = ?
+        """, (project_id,)).fetchall()
+
+        tasks = conn.execute("""
+            SELECT *
+            FROM project_tasks
+            WHERE project_id = ?
+            ORDER BY id DESC
+        """, (project_id,)).fetchall()
+
+        total_tasks = len(tasks)
+
+        completed_tasks = sum(
+            task['is_done'] for task in tasks
+        )
+
+        progress = (
+            round(completed_tasks / total_tasks * 100)
+            if total_tasks else 0
+        )
+
+        is_member = conn.execute("""
+            SELECT 1
+            FROM project_members
+            WHERE project_id = ? AND user_id = ?
+        """, (project_id, current_user)).fetchone() is not None
+
+    return render_template(
+        'project_detail.html',
+        project=project,
+        members=members,
+        tasks=tasks,
+        progress=progress,
+        is_member=is_member,
+        total_tasks=total_tasks,
+        completed_tasks=completed_tasks
+    )
+
+
+# ПРИСОЕДИНЕНИЕ К ПРОЕКТУ
+@app.route('/projects/<int:project_id>/join', methods=['POST'])
+def join_project(project_id):
+
+    if 'user_id' not in session:
+        return redirect(url_for('auth.login'))
+
+    with get_db() as conn:
+
+        project = conn.execute(
+            'SELECT id FROM projects WHERE id = ?',
+            (project_id,)
+        ).fetchone()
+
+        if project is None:
+            abort(404)
+
+        conn.execute("""
+            INSERT OR IGNORE INTO project_members
+                (project_id, user_id)
+            VALUES (?, ?)
+        """, (project_id, session['user_id']))
+
+    flash('Ты присоединился к проекту!', 'success')
+
+    return redirect(url_for(
+        'project_detail',
+        project_id=project_id
+    ))
+
+
+# ДОБАВЛЕНИЕ ЗАДАЧИ
+@app.route('/projects/<int:project_id>/tasks', methods=['POST'])
+def add_project_task(project_id):
+
+    if 'user_id' not in session:
+        return redirect(url_for('auth.login'))
+
+    title = clean(request.form.get('title'))
+
+    with get_db() as conn:
+
+        member = conn.execute("""
+            SELECT 1 FROM project_members
+            WHERE project_id = ? AND user_id = ?
+        """, (project_id, session['user_id'])).fetchone()
+
+        if not member:
+            abort(403)
+
+        if title:
+            conn.execute("""
+                INSERT INTO project_tasks (project_id, title)
+                VALUES (?, ?)
+            """, (project_id, title))
+
+    return redirect(url_for(
+        'project_detail',
+        project_id=project_id
+    ))
+
+
+# ИЗМЕНЕНИЕ СТАТУСА ЗАДАЧИ
+@app.route('/projects/<int:project_id>/tasks/<int:task_id>/toggle',
+           methods=['POST'])
+def toggle_project_task(project_id, task_id):
+
+    if 'user_id' not in session:
+        return redirect(url_for('auth.login'))
+
+    with get_db() as conn:
+
+        member = conn.execute("""
+            SELECT 1 FROM project_members
+            WHERE project_id = ? AND user_id = ?
+        """, (project_id, session['user_id'])).fetchone()
+
+        if not member:
+            abort(403)
+
+        conn.execute("""
+            UPDATE project_tasks
+            SET is_done = CASE WHEN is_done = 0 THEN 1 ELSE 0 END
+            WHERE id = ? AND project_id = ?
+        """, (task_id, project_id))
+
+    return redirect(url_for(
+        'project_detail',
+        project_id=project_id
+    ))
+
+
 # ЛИЧНЫЕ СООБЩЕНИЯ
 @app.route('/private_chat/<int:user_id>', methods=['GET', 'POST'])
 def private_chat(user_id):
@@ -450,11 +877,14 @@ def profile():
                 (user_id,)
             ).fetchone()
 
+    achievement_data = get_achievement_data(user_id)
+
     return render_template(
         'profile.html',
         profile=profile_data,
         username=session.get('username', ''),
-        project_options=PROJECT_OPTIONS
+        project_options=PROJECT_OPTIONS,
+        **achievement_data
     )
 
 
