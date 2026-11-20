@@ -138,7 +138,102 @@
                 grid-template-columns: 1fr;
             }
         }
+
+/* NEXORA ADMIN — DARK DASHBOARD */
+
+body {
+    background: #101116 !important;
+    color: #f4f3fa !important;
+}
+
+.container {
+    max-width: 1250px;
+}
+
+.top,
+.section,
+.stats .card {
+    background: #1b1d28 !important;
+    border: 1px solid rgba(255,255,255,.08) !important;
+    border-radius: 17px !important;
+    box-shadow: none !important;
+}
+
+.section {
+    padding: 25px;
+    margin-top: 22px;
+}
+
+.stats {
+    gap: 18px;
+}
+
+.stats .card {
+    padding: 23px;
+    transition: .25s ease;
+}
+
+.stats .card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(146,124,255,.4) !important;
+}
+
+.stats .card h2 {
+    color: #a794ff;
+}
+
+.subtitle {
+    color: #a1a2b2 !important;
+}
+
+button {
+    background: #927cff !important;
+    color: white !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    padding: 10px 16px;
+    transition: .2s ease;
+}
+
+button:hover {
+    background: #a28fff !important;
+    transform: translateY(-2px);
+}
+
+button.danger {
+    background: #a84457 !important;
+}
+
+button.danger:hover {
+    background: #c65368 !important;
+}
+
+input,
+textarea,
+select {
+    background: #151720 !important;
+    color: white !important;
+    border: 1px solid rgba(255,255,255,.1) !important;
+    border-radius: 9px !important;
+    padding: 11px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 13px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    text-align: left;
+}
+
     </style>
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='scc/redesign.css') }}">
+
 </head>
 
 <body>

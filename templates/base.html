@@ -1,7 +1,6 @@
 
 <!DOCTYPE html>
 <html lang="ru">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,109 +9,154 @@
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='scc/main.css') }}">
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='scc/main.css') }}">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='scc/redesign.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 
 <body>
 
-<header class="site-header">
+<div class="app-shell">
 
-    <a href="{{ url_for('index') }}" class="brand">
-        <img
-            src="{{ url_for('static', filename='nexora-icon.png') }}"
-            alt="Nexora"
-            class="logo-icon"
-        >
-        <span>Nexora Assist</span>
-    </a>
+    <aside class="sidebar">
 
-    <nav class="main-nav">
-        <a href="{{ url_for('index') }}">Главная</a>
-        <a href="{{ url_for('projects') }}">Проекты</a>
-        <a href="{{ url_for('about') }}">Про нас</a>
-        <a href="{{ url_for('profile') }}">Профиль</a>
-        <a href="{{ url_for('chat') }}">Чат</a>
+        <a href="{{ url_for('index') }}" class="brand">
+            <img src="{{ url_for('static', filename='nexora-icon.png') }}"
+                 alt="Nexora" class="logo-icon">
+            <span>NEXORA<span class="brand-dot">.</span></span>
+        </a>
 
-        <a href="{{ url_for('partners') }}" class="partners-link">
-    Найти напарника
+        <div class="sidebar-caption">WORKSPACE</div>
 
-    {% if unread_count > 0 %}
-        <span class="notification-badge">
-            {{ unread_count }}
-        </span>
-    {% endif %}
-</a>
-    </nav>
+        <nav class="main-nav">
 
-    <div class="auth-buttons">
-
-        {% if session.get('user_id') %}
-
-            <span class="nav-user">
-                Привет, {{ session.get('username') }}!
-            </span>
-
-            <form
-                method="POST"
-                action="{{ url_for('auth.logout') }}"
-                class="logout-form"
-            >
-                <button type="submit" class="nav-btn logout-btn">
-                    Выйти
-                </button>
-            </form>
-
-        {% else %}
-
-            <a href="{{ url_for('auth.login') }}"
-               class="nav-btn login-btn">
-                Войти
+            <a href="{{ url_for('index') }}" class="side-link">
+                <span class="side-icon">⌂</span>
+                <span>Главная</span>
             </a>
 
-            <a href="{{ url_for('auth.register') }}"
-               class="nav-btn register-btn">
-                Регистрация
+            <a href="{{ url_for('partners') }}" class="side-link">
+                <span class="side-icon">⌕</span>
+                <span>Напарники</span>
+
+                {% if unread_count > 0 %}
+                    <span class="notification-badge">{{ unread_count }}</span>
+                {% endif %}
             </a>
 
-        {% endif %}
+            <a href="{{ url_for('projects') }}" class="side-link">
+                <span class="side-icon">▦</span>
+                <span>Проекты</span>
+            </a>
 
-    </div>
+            <a href="{{ url_for('chat') }}" class="side-link">
+                <span class="side-icon">◷</span>
+                <span>Общий чат</span>
+            </a>
 
-</header>
-
-<main>
-
-    {% with messages = get_flashed_messages(with_categories=true) %}
-
-        {% if messages %}
-
-            <div class="flash-messages">
-
-                {% for category, message in messages %}
-
-                    <div class="flash-message {{ category }}">
-                        {{ message }}
-                    </div>
-
-                {% endfor %}
-
+            <div class="sidebar-caption sidebar-caption-bottom">
+                PERSONAL
             </div>
 
-        {% endif %}
+            <a href="{{ url_for('profile') }}" class="side-link">
+                <span class="side-icon">◎</span>
+                <span>Мой профиль</span>
+            </a>
 
-    {% endwith %}
+            <a href="{{ url_for('about') }}" class="side-link">
+                <span class="side-icon">↗</span>
+                <span>О Nexora</span>
+            </a>
 
-    {% block content %}{% endblock %}
+        </nav>
 
-</main>
-{% if session.get('user_id') %}
-<div
-    class="message-notification"
-    id="message-notification"
-    {% if unread_count == 0 %}hidden{% endif %}
->
-    <div class="notification-title">
-        Новые сообщения!
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-status">
+                <span class="status-indicator"></span>
+                <span>Workspace active</span>
+            </div>
+
+            {% if session.get('user_id') %}
+
+                <div class="sidebar-user">
+                    <div class="sidebar-user-avatar">
+                        {{ session.get('username', 'N')[0]|upper }}
+                    </div>
+
+                    <div class="sidebar-user-info">
+                        <strong>{{ session.get('username') }}</strong>
+                        <span>Участник Nexora</span>
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.logout') }}">
+                    <button type="submit" class="sidebar-logout">
+                        Выйти из аккаунта ↗
+                    </button>
+                </form>
+
+            {% else %}
+
+                <a href="{{ url_for('auth.login') }}"
+                   class="sidebar-login">
+                    Войти в аккаунт →
+                </a>
+
+                <a href="{{ url_for('auth.register') }}"
+                   class="sidebar-register">
+                    Создать аккаунт
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </aside>
+
+    <div class="workspace">
+
+
+
+        <main class="page-content">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages and request.endpoint != 'auth.login' %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+            {% block content %}{% endblock %}
+
+        </main>
+
+        <footer class="app-footer">
+            <span>NEXORA ASSIST © 2026</span>
+            <span>BUILT FOR PEOPLE WHO CREATE.</span>
+        </footer>
+
     </div>
+
+</div>
+
+{% if session.get('user_id') %}
+<div class="message-notification"
+     id="message-notification"
+     {% if unread_count == 0 %}hidden{% endif %}>
+
+    <div class="notification-title">Новые сообщения</div>
 
     <p id="notification-message">
         {% if unread_sender %}
@@ -129,111 +173,30 @@
 
     <a id="notification-link"
        href="{% if unread_sender %}{{ url_for('private_chat', user_id=unread_sender['sender_id']) }}{% else %}{{ url_for('partners') }}{% endif %}">
-        Ответить →
+        Открыть сообщения →
     </a>
 </div>
 {% endif %}
 
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const currentPath = window.location.pathname;
+
+    document.querySelectorAll(".side-link").forEach(link => {
+
+        const linkPath = new URL(link.href).pathname;
+
+        if (linkPath === currentPath) {
+            link.classList.add("active");
+        }
+
+    });
+
+});
+</script>
 
 
-
-
-<style>
-
-.flash-messages {
-    width: min(900px, calc(100% - 32px));
-    margin: 16px auto 0;
-}
-
-.flash-message {
-    padding: 12px 16px;
-    margin: 8px 0;
-    border-radius: 10px;
-    background: #252a45;
-    border: 1px solid #414968;
-    color: #edf0ff;
-}
-
-.flash-message.success {
-    border-color: #347a63;
-}
-
-.flash-message.error {
-    border-color: #a34b65;
-}
-
-.logout-form {
-    display: inline-flex;
-    margin: 0;
-}
-
-/* Красный счётчик */
-
-.notification-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 20px;
-    height: 20px;
-    padding: 0 5px;
-    margin-left: 5px;
-    border-radius: 50px;
-    background: #ff354f;
-    color: white;
-    font-size: 12px;
-    font-weight: bold;
-}
-
-/* Всплывающее уведомление */
-
-.message-notification {
-    position: fixed;
-    right: 20px;
-    bottom: 20px;
-    width: 280px;
-    background: #252a45;
-    color: white;
-    border: 1px solid #596cf2;
-    border-radius: 14px;
-    padding: 18px;
-    z-index: 9999;
-    box-shadow: 0 5px 25px #0006;
-    animation: notification-show 0.4s ease;
-}
-
-.notification-title {
-    font-size: 17px;
-    font-weight: bold;
-    margin-bottom: 10px;
-}
-
-.message-notification p {
-    font-size: 14px;
-}
-
-.message-notification a {
-    color: #aab5ff;
-    text-decoration: none;
-    font-weight: bold;
-}
-
-.message-notification a:hover {
-    color: white;
-}
-
-@keyframes notification-show {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-</style>
 
 </body>
 </html>

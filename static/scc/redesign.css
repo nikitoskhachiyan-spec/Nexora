@@ -1,0 +1,1521 @@
+
+/* ==================================================
+   NEXORA — CREATIVE WORKSPACE
+   COMPLETE VISUAL REDESIGN
+================================================== */
+
+:root {
+    --bg: #101116;
+    --panel: #171821;
+    --card: #1c1e29;
+    --card-hover: #242633;
+    --purple: #927cff;
+    --purple-light: #b4a4ff;
+    --blue: #75a7ff;
+    --green: #79d6ae;
+    --text: #f4f3fa;
+    --muted: #999bad;
+    --line: rgba(255,255,255,.09);
+    --font: 'Manrope', sans-serif;
+    --display: 'Space Grotesk', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0 !important;
+    background: var(--bg) !important;
+    color: var(--text) !important;
+    font-family: var(--font) !important;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button, input, textarea, select {
+    font-family: var(--font) !important;
+}
+
+::selection {
+    background: rgba(146,124,255,.35);
+    color: white;
+}
+
+/* =========================================
+   APP LAYOUT
+========================================= */
+
+.app-shell {
+    display: grid;
+    grid-template-columns: 250px minmax(0,1fr);
+    min-height: 100vh;
+}
+
+.sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 29px 19px 20px;
+    background: #15161f;
+    border-right: 1px solid var(--line);
+    z-index: 100;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0 10px 37px;
+    font-family: var(--display);
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -1.3px;
+}
+
+.brand .logo-icon {
+    width: 35px;
+    height: 35px;
+    object-fit: contain;
+}
+
+.brand-dot {
+    color: var(--purple);
+}
+
+.sidebar-caption {
+    padding: 0 11px;
+    margin-bottom: 13px;
+    color: #686b7d;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.main-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.side-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 46px;
+    padding: 0 12px;
+    border-radius: 8px;
+    color: #a4a5b5 !important;
+    font-size: 13px;
+    font-weight: 600;
+    transition: .2s ease;
+}
+
+.side-link:hover {
+    color: white !important;
+    background: rgba(255,255,255,.045);
+}
+
+.side-link.active {
+    color: white !important;
+    background: rgba(146,124,255,.12);
+}
+
+.side-link.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 11px;
+    bottom: 11px;
+    width: 3px;
+    background: var(--purple);
+    border-radius: 4px;
+}
+
+.side-icon {
+    width: 22px;
+    color: var(--purple-light);
+    font-size: 20px;
+    text-align: center;
+}
+
+.sidebar-caption-bottom {
+    margin-top: 37px;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+}
+
+.sidebar-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 10px 18px;
+    color: #85889b;
+    font-size: 10px;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+}
+
+.status-indicator,
+.topbar-status span {
+    width: 7px;
+    height: 7px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(121,214,174,.45);
+}
+
+.sidebar-user {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 9px;
+    border-top: 1px solid var(--line);
+}
+
+.sidebar-user-avatar {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: linear-gradient(140deg,#7868d8,#a18aff);
+    border-radius: 10px;
+    color: white;
+    font-weight: 800;
+}
+
+.sidebar-user-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sidebar-user-info strong {
+    overflow: hidden;
+    color: white;
+    font-size: 12px;
+    text-overflow: ellipsis;
+}
+
+.sidebar-user-info span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.sidebar-logout,
+.sidebar-login,
+.sidebar-register {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: transparent;
+    color: #aaaabd;
+    font-size: 12px;
+    text-align: center;
+    transition: .2s;
+}
+
+.sidebar-logout:hover,
+.sidebar-login:hover {
+    color: white;
+    border-color: var(--purple);
+}
+
+.sidebar-register {
+    margin-top: 8px;
+    background: var(--purple);
+    color: white;
+    border-color: var(--purple);
+}
+
+.sidebar-register:hover {
+    background: #a18dff;
+}
+
+/* =========================================
+   TOPBAR AND CONTENT
+========================================= */
+
+.workspace {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 80;
+    min-height: 64px;
+    padding: 0 4%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(16,17,22,.91);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(16px);
+}
+
+.topbar-left,
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.topbar-label,
+.topbar-current,
+.topbar-date,
+.topbar-status {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.topbar-label {
+    color: var(--purple-light);
+}
+
+.topbar-current,
+.topbar-date {
+    color: #77798b;
+}
+
+.topbar-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--green);
+}
+
+.page-content {
+    flex: 1;
+    min-width: 0;
+    padding: 37px 4.5%;
+}
+
+.app-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 20px 4.5%;
+    border-top: 1px solid var(--line);
+    color: #686b7c;
+    font-size: 9px;
+    letter-spacing: 1.2px;
+}
+
+/* =========================================
+   TYPOGRAPHY
+========================================= */
+
+h1, h2, h3, h4 {
+    font-family: var(--display) !important;
+    color: var(--text) !important;
+    letter-spacing: -1px;
+}
+
+p {
+    color: var(--muted);
+    line-height: 1.75;
+}
+
+/* =========================================
+   HOME — NEW EDITORIAL COMPOSITION
+========================================= */
+
+.nx-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    align-items: center;
+    gap: 45px;
+    min-height: 530px;
+    padding: 65px 0 !important;
+    background: transparent !important;
+}
+
+.nx-hero::after {
+    content: "N";
+    position: absolute;
+    z-index: -1;
+    right: 4%;
+    top: -100px;
+    font-family: var(--display);
+    font-size: 580px;
+    line-height: 1;
+    font-weight: 700;
+    color: rgba(146,124,255,.025);
+    pointer-events: none;
+}
+
+.nx-orb {
+    opacity: .12 !important;
+    filter: blur(90px);
+}
+
+.nx-hero-content {
+    position: relative;
+    z-index: 2;
+    animation: none !important;
+}
+
+.nx-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--purple-light);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.nx-label-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+}
+
+.nx-hero h1 {
+    margin: 25px 0 !important;
+    font-size: clamp(45px,5.7vw,78px) !important;
+    line-height: 1.04 !important;
+    letter-spacing: -4px !important;
+}
+
+.nx-hero h1 span {
+    color: var(--purple-light) !important;
+    background: none !important;
+    -webkit-text-fill-color: initial !important;
+}
+
+.nx-description {
+    max-width: 500px;
+    font-size: 15px;
+    color: #a2a3b4;
+}
+
+.nx-search-simple {
+    max-width: 530px;
+    display: flex;
+    gap: 8px;
+    padding: 7px;
+    margin-top: 30px;
+    background: #1c1e29 !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 8px !important;
+}
+
+.nx-search-simple input {
+    min-width: 0;
+    flex: 1;
+    background: transparent !important;
+    border: none !important;
+    color: white !important;
+    padding: 12px !important;
+}
+
+.nx-search-simple button {
+    padding: 12px 19px;
+    background: var(--purple) !important;
+    border: 0;
+    border-radius: 5px;
+    color: white;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.nx-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 17px;
+}
+
+.nx-tags span {
+    color: #9899aa;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-size: 10px;
+}
+
+.nx-hero-visual {
+    position: relative;
+    animation: none !important;
+}
+
+.nx-dashboard {
+    padding: 25px !important;
+    border: 1px solid rgba(146,124,255,.23) !important;
+    border-radius: 5px !important;
+    background: #1a1c27 !important;
+    box-shadow: 20px 20px 0 rgba(146,124,255,.055);
+    transform: rotate(1deg);
+    transition: transform .4s ease;
+}
+
+.nx-dashboard:hover {
+    transform: rotate(0) translateY(-5px);
+}
+
+.nx-dashboard-top {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 18px;
+}
+
+.nx-mini-label {
+    color: var(--purple-light);
+    font-size: 9px;
+    letter-spacing: 2px;
+    font-weight: 800;
+}
+
+.nx-dashboard h3 {
+    font-size: 21px;
+}
+
+.nx-live {
+    color: var(--green);
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.nx-project {
+    padding: 18px;
+    margin: 20px 0;
+    background: #222431;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+}
+
+.nx-team-member {
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--line);
+    transition: background .2s;
+}
+
+.nx-team-member:hover {
+    background: rgba(146,124,255,.08);
+}
+
+.nx-avatar {
+    border-radius: 7px !important;
+}
+
+.nx-dashboard-link {
+    display: inline-block;
+    margin-top: 20px;
+    color: var(--purple-light) !important;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+/* Home features */
+
+.nx-features {
+    padding: 65px 0 !important;
+    background: transparent !important;
+    border-top: 1px solid var(--line);
+}
+
+.nx-section-heading {
+    max-width: 600px;
+    margin-bottom: 30px;
+}
+
+.nx-section-heading h2 {
+    font-size: clamp(30px,4vw,48px);
+    line-height: 1.1;
+}
+
+.nx-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+
+.nx-feature-card {
+    padding: 30px 25px !important;
+    border: 0 !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    transition: background .25s;
+}
+
+.nx-feature-card:last-child {
+    border-right: 0 !important;
+}
+
+.nx-feature-card:hover {
+    transform: none !important;
+    background: rgba(146,124,255,.055) !important;
+    box-shadow: none !important;
+}
+
+.nx-feature-icon {
+    color: var(--purple-light);
+    font-size: 30px;
+}
+
+.nx-feature-card h3 {
+    margin-top: 25px;
+    font-size: 19px;
+}
+
+.nx-feature-card p {
+    font-size: 13px;
+}
+
+.nx-bottom-cta {
+    margin: 55px 0 !important;
+    padding: 50px !important;
+    background: #1b1d29 !important;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--purple);
+    border-radius: 4px !important;
+}
+
+.nx-bottom-cta h2 {
+    font-size: clamp(30px,4vw,48px);
+}
+
+.nx-bottom-cta a {
+    display: inline-block;
+    padding: 13px 20px;
+    background: var(--purple);
+    color: white;
+    border-radius: 4px;
+    font-weight: 800;
+}
+
+/* =========================================
+   INNER PAGES — SHARED LAYOUT
+========================================= */
+
+.partners-page,
+.projects-page,
+.profile-page,
+.public-page,
+.project-detail-page {
+    width: min(1200px,100%) !important;
+    margin: 0 auto !important;
+    padding: 15px 0 55px !important;
+}
+
+.partners-heading {
+    text-align: left !important;
+    margin-bottom: 35px !important;
+}
+
+.partners-heading h1,
+.projects-heading h1 {
+    font-size: clamp(38px,5vw,58px) !important;
+    line-height: 1.05;
+}
+
+.partners-heading p,
+.projects-heading p {
+    font-size: 14px;
+}
+
+/* =========================================
+   PARTNER SEARCH
+========================================= */
+
+.partner-filters {
+    padding: 23px !important;
+    margin-bottom: 30px !important;
+    background: #191b25 !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 5px !important;
+}
+
+.partner-filter-grid {
+    gap: 13px !important;
+    align-items: center !important;
+}
+
+.partner-search,
+.partner-filter-grid select {
+    height: 50px !important;
+    min-height: 50px !important;
+    box-sizing: border-box !important;
+    align-self: center !important;
+}
+
+.partner-search,
+.partner-filter-grid select {
+    padding: 13px !important;
+    background: #11131b !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 5px !important;
+    color: white !important;
+}
+
+.partner-search:focus,
+.partner-filter-grid select:focus {
+    border-color: var(--purple) !important;
+    box-shadow: 0 0 0 3px rgba(146,124,255,.1) !important;
+}
+
+.partner-submit,
+.partner-message-btn {
+    background: var(--purple) !important;
+    border: 1px solid var(--purple) !important;
+    border-radius: 5px !important;
+    color: white !important;
+}
+
+.partner-reset,
+.partner-profile-btn {
+    background: transparent !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 5px !important;
+    color: #c3bddc !important;
+}
+
+.partners-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 14px;
+}
+
+.partner-card {
+    padding: 22px !important;
+    background: #191b25 !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 5px !important;
+    transition: border-color .25s, background .25s !important;
+}
+
+.partner-card:hover {
+    transform: none !important;
+    background: #20222e !important;
+    border-color: rgba(146,124,255,.5) !important;
+    box-shadow: none !important;
+}
+
+.partner-avatar {
+    border-radius: 5px !important;
+}
+
+.partner-card h2 {
+    font-family: var(--display) !important;
+    font-size: 21px !important;
+}
+
+.partner-role {
+    color: var(--purple-light) !important;
+    font-size: 11px !important;
+    letter-spacing: .5px;
+}
+
+.partner-detail {
+    font-size: 12px !important;
+}
+
+.partner-detail strong {
+    color: #c0b2ff !important;
+}
+
+/* =========================================
+   PROJECTS
+========================================= */
+
+.project-create {
+    padding: 27px !important;
+    background: #191b25 !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 5px !important;
+}
+
+.project-create h2,
+.projects-list-title {
+    font-size: 24px !important;
+}
+
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 14px;
+}
+
+.project-card {
+    min-height: 245px;
+    padding: 23px !important;
+    background: #191b25 !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 5px !important;
+    box-shadow: none !important;
+    transition: border-color .25s, background .25s !important;
+}
+
+.project-card:hover {
+    transform: translateY(-3px) !important;
+    background: #20222e !important;
+    border-color: rgba(146,124,255,.5) !important;
+    box-shadow: none !important;
+}
+
+.project-card-icon,
+.project-detail-icon {
+    border-radius: 5px !important;
+    background: rgba(146,124,255,.14) !important;
+    color: var(--purple-light) !important;
+}
+
+.project-tech span {
+    border-radius: 3px !important;
+    background: rgba(146,124,255,.11) !important;
+    color: #c0b2ff !important;
+}
+
+.project-card > a {
+    color: var(--purple-light) !important;
+}
+
+/* Project details */
+
+.project-detail-header,
+.project-content-card,
+.project-progress-card {
+    background: #191b25 !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 5px !important;
+}
+
+.project-detail-header,
+.project-content-card,
+.project-progress-card {
+    padding: 25px !important;
+}
+
+.project-detail-grid {
+    gap: 15px !important;
+}
+
+.project-task,
+.project-member {
+    padding: 13px;
+    background: #222430;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+}
+
+.project-progress-track {
+    background: #30313e !important;
+}
+
+.project-progress-fill {
+    background: linear-gradient(90deg,var(--purple),var(--blue)) !important;
+}
+
+/* =========================================
+   PROFILE
+========================================= */
+
+.profile-card,
+.public-card {
+    padding: 30px !important;
+    background: #191b25 !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 5px !important;
+    box-shadow: none !important;
+}
+
+.profile-top,
+.public-top {
+    padding-bottom: 25px;
+    border-bottom: 1px solid var(--line);
+}
+
+.profile-avatar,
+.public-avatar {
+    border-radius: 50% !important;
+    border: 2px solid rgba(146,124,255,.4);
+    object-fit: cover;
+}
+
+.profile-identity h1,
+.public-identity h1 {
+    font-size: 34px !important;
+}
+
+.profile-role,
+.public-role {
+    color: var(--purple-light) !important;
+}
+
+.profile-section,
+.public-section {
+    padding: 24px 0 !important;
+    border-bottom: 1px solid var(--line);
+}
+
+.profile-section h2,
+.public-section h2 {
+    font-size: 20px !important;
+}
+
+.profile-skill,
+.public-skill,
+.skill-option {
+    padding: 7px 11px !important;
+    background: rgba(146,124,255,.11) !important;
+    border: 1px solid rgba(146,124,255,.2) !important;
+    border-radius: 4px !important;
+    color: #c6baff !important;
+}
+
+.profile-edit-toggle,
+.profile-save,
+.project-join-btn {
+    padding: 12px 19px !important;
+    background: var(--purple) !important;
+    color: white !important;
+    border: 0 !important;
+    border-radius: 5px !important;
+}
+
+/* =========================================
+   AUTHENTICATION
+========================================= */
+
+.auth-container {
+    width: min(450px,100%) !important;
+    margin: 45px auto !important;
+    padding: 36px !important;
+    background: #191b25 !important;
+    border: 1px solid var(--line) !important;
+    border-top: 3px solid var(--purple) !important;
+    border-radius: 5px !important;
+    box-shadow: none !important;
+}
+
+.auth-container h1 {
+    font-size: 34px !important;
+    letter-spacing: -1.5px !important;
+}
+
+.auth-container input {
+    width: 100%;
+    padding: 13px !important;
+    background: #11131b !important;
+    color: white !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 5px !important;
+}
+
+.auth-container button {
+    width: 100%;
+    padding: 13px !important;
+    background: var(--purple) !important;
+    border: 0 !important;
+    border-radius: 5px !important;
+    color: white !important;
+    font-weight: 800;
+}
+
+/* =========================================
+   CHAT
+========================================= */
+
+.chat-container,
+.private-chat {
+    width: min(950px,100%) !important;
+    margin: 20px auto !important;
+    padding: 27px !important;
+    background: #191b25 !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 5px !important;
+    box-shadow: none !important;
+}
+
+.chat-container h1,
+.private-chat h1 {
+    font-size: 32px !important;
+}
+
+.chat-messages {
+    background: #11131b !important;
+    border: 1px solid var(--line);
+    border-radius: 5px !important;
+    padding: 20px !important;
+}
+
+.chat-message {
+    padding: 12px 15px;
+    margin-bottom: 12px !important;
+    background: #20222d;
+    border-left: 2px solid var(--purple);
+    border-radius: 3px;
+}
+
+.chat-message strong {
+    color: var(--purple-light) !important;
+}
+
+.chat-form {
+    gap: 9px;
+}
+
+.chat-form input {
+    padding: 13px !important;
+    background: #11131b !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 5px !important;
+    color: white !important;
+}
+
+.chat-form button {
+    padding: 12px 20px !important;
+    background: var(--purple) !important;
+    border: 0 !important;
+    border-radius: 5px !important;
+    color: white !important;
+}
+
+/* =========================================
+   ABOUT
+========================================= */
+
+.nx-about-hero {
+    padding: 75px 6% !important;
+    background:
+        linear-gradient(110deg,
+        rgba(146,124,255,.09),transparent 60%) !important;
+    border-bottom: 1px solid var(--line);
+}
+
+.nx-about-hero h1 {
+    max-width: 850px;
+    font-size: clamp(45px,7vw,75px) !important;
+    line-height: 1.08;
+}
+
+.nx-about-hero h1 span {
+    color: var(--purple-light);
+}
+
+.nx-about-story {
+    max-width: 850px;
+    padding: 60px 0 !important;
+}
+
+.nx-about-heading span {
+    color: var(--purple-light);
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.nx-about-heading h2 {
+    font-size: 36px;
+}
+
+.nx-about-cards {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+
+.nx-about-cards article {
+    padding: 28px;
+    border-right: 1px solid var(--line);
+    background: transparent !important;
+    transition: background .25s;
+}
+
+.nx-about-cards article:hover {
+    background: rgba(146,124,255,.06) !important;
+}
+
+.nx-about-icon {
+    color: var(--purple-light) !important;
+    font-family: var(--display);
+    font-size: 35px;
+}
+
+.nx-about-bottom {
+    margin-top: 45px;
+    padding: 40px;
+    background: #191b25;
+    border-left: 3px solid var(--purple);
+}
+
+/* =========================================
+   FLASHES AND NOTIFICATIONS
+========================================= */
+
+.flash-messages {
+    max-width: 100%;
+    margin: 0 auto 20px;
+}
+
+.flash-message,
+.message-notification {
+    background: #20222e !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 5px !important;
+    color: white !important;
+}
+
+.flash-message {
+    padding: 13px 17px !important;
+}
+
+.notification-badge {
+    min-width: 19px;
+    height: 19px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    background: #a56fff !important;
+    border-radius: 4px !important;
+    color: white;
+    font-size: 10px;
+}
+
+.message-notification {
+    padding: 19px !important;
+    box-shadow: 0 15px 50px rgba(0,0,0,.4) !important;
+}
+
+.message-notification a {
+    color: var(--purple-light) !important;
+}
+
+/* =========================================
+   GLOBAL FORMS
+========================================= */
+
+input,
+textarea,
+select {
+    background-color: #11131b;
+    color: white;
+    border-color: var(--line);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--purple) !important;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(146,124,255,.1);
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button {
+    transition: background .2s ease,
+                color .2s ease,
+                border-color .2s ease,
+                transform .2s ease;
+}
+
+/* =========================================
+   MOTION
+========================================= */
+
+@keyframes pageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-content > * {
+    animation: none !important;
+}
+
+.side-link:active,
+button:active {
+    transform: scale(.98);
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media(max-width: 1100px) {
+    .app-shell {
+        grid-template-columns: 210px minmax(0,1fr);
+    }
+
+    .partners-grid,
+    .projects-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .nx-hero {
+        gap: 25px;
+    }
+}
+
+@media(max-width: 760px) {
+    .app-shell {
+        display: block;
+    }
+
+    .sidebar {
+        position: relative;
+        height: auto;
+        padding: 13px 15px;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+        padding: 0 4px 12px;
+        font-size: 20px;
+    }
+
+    .sidebar-caption,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .main-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .side-link {
+        min-height: 37px;
+        padding: 7px 9px;
+        gap: 6px;
+        font-size: 11px;
+    }
+
+    .side-icon {
+        width: auto;
+        font-size: 15px;
+    }
+
+    .side-link.active::before {
+        display: none;
+    }
+
+    .topbar {
+        min-height: 49px;
+        padding: 0 17px;
+    }
+
+    .topbar-date {
+        display: none;
+    }
+
+    .page-content {
+        padding: 24px 17px;
+    }
+
+    .app-footer {
+        padding: 16px;
+        font-size: 8px;
+    }
+
+    .nx-hero {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 30px 0 !important;
+    }
+
+    .nx-hero h1 {
+        font-size: 46px !important;
+        letter-spacing: -2px !important;
+    }
+
+    .nx-hero-visual {
+        margin-top: 25px;
+    }
+
+    .nx-dashboard {
+        transform: none;
+    }
+
+    .nx-feature-grid,
+    .nx-about-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .nx-feature-card,
+    .nx-about-cards article {
+        border-right: 0 !important;
+        border-bottom: 1px solid var(--line) !important;
+    }
+
+    .nx-bottom-cta {
+        padding: 28px !important;
+    }
+
+    .partners-grid,
+    .projects-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .partner-filter-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .profile-card,
+    .public-card {
+        padding: 20px !important;
+    }
+
+    .auth-container {
+        margin: 15px auto !important;
+        padding: 25px !important;
+    }
+
+    .chat-container,
+    .private-chat {
+        padding: 15px !important;
+    }
+
+    .chat-messages {
+        height: 55vh !important;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ADMIN WORKSPACE */
+
+body:has(.admin-workspace) {
+    background: var(--bg);
+}
+
+.container {
+    max-width: 1300px !important;
+    padding: 45px 30px !important;
+}
+
+.stats {
+    gap: 14px !important;
+}
+
+.stats .card,
+.section {
+    background: #191b25 !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 5px !important;
+    box-shadow: none !important;
+}
+
+.stats .card {
+    transition: border-color .2s;
+}
+
+.stats .card:hover {
+    border-color: rgba(146,124,255,.5) !important;
+}
+
+.stats .card h2 {
+    color: var(--purple-light) !important;
+}
+
+.section {
+    padding: 25px !important;
+    margin-bottom: 20px !important;
+}
+
+.section h2,
+.section h3 {
+    font-family: var(--display);
+}
+
+table {
+    border-collapse: collapse;
+}
+
+th {
+    color: var(--purple-light) !important;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+th, td {
+    border-bottom: 1px solid var(--line) !important;
+    padding: 14px !important;
+}
+
+button {
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+button:hover {
+    transform: translateY(-2px);
+}
+/* Убираем верхнюю панель со всех страниц */
+.topbar {
+    display: none !important;
+}
+/* Полностью отключаем старую верхнюю панель */
+.topbar,
+.topbar-left,
+.topbar-right,
+.topbar-label,
+.topbar-current,
+.topbar-date,
+.topbar-status {
+    display: none !important;
+}
+
+/* Отключаем анимацию появления при переходах */
+.page-content > *,
+.nx-hero-content,
+.nx-hero-visual {
+    animation: none !important;
+}
+/* Убираем статус активности в боковой панели */
+.sidebar-status {
+    display: none !important;
+}
+
+.sidebar-bottom {
+    border-top: none !important;
+    padding-top: 0 !important;
+}
+
+.sidebar-user {
+    border-top: none !important;
+}
+/* Убираем надпись из подвала */
+.app-footer span:last-child {
+    display: none !important;
+}
+
+/* =========================================
+   NEXORA — FINAL UI FIXES
+========================================= */
+
+/* 1. КРУГЛЫЕ АВАТАРКИ */
+
+/* Аватарка в собственном профиле */
+.profile-avatar,
+.public-avatar {
+    border-radius: 50% !important;
+    object-fit: cover;
+}
+
+/* Аватарки в карточках напарников */
+.partner-avatar {
+    border-radius: 50% !important;
+    object-fit: cover;
+}
+
+/* Аватарка аккаунта в левом меню */
+.sidebar-user-avatar {
+    border-radius: 50% !important;
+    overflow: hidden;
+}
+
+
+/* 2. УБИРАЕМ СТАТУС WORKSPACE ACTIVE */
+
+.sidebar-status {
+    display: none !important;
+}
+
+.sidebar-bottom {
+    border-top: none !important;
+    padding-top: 0 !important;
+}
+
+.sidebar-user {
+    border-top: none !important;
+}
+
+
+/* 3. УБИРАЕМ ЛИШНИЕ ПОЛОСКИ В ПРОФИЛЕ */
+
+.profile-section,
+.public-section {
+    border-bottom: none !important;
+}
+
+.profile-card hr,
+.public-card hr {
+    display: none !important;
+}
+
+.profile-section::before,
+.profile-section::after,
+.public-section::before,
+.public-section::after {
+    display: none !important;
+}
+
+
+/* 4. ВЫРАВНИВАЕМ ПОИСК И ФИЛЬТРЫ */
+
+.partner-filter-grid {
+    align-items: start !important;
+}
+
+.partner-search,
+.partner-filter-grid select {
+    height: 50px !important;
+    min-height: 50px !important;
+    margin: 0 !important;
+    padding: 0 13px !important;
+    box-sizing: border-box !important;
+    align-self: start !important;
+    transform: none !important;
+}
+
+
+/* 5. УБИРАЕМ НИЖНЮЮ НАДПИСЬ */
+
+.app-footer span:last-child {
+    display: none !important;
+}
+/* Убираем верхнее дублирующее уведомление на странице входа */
+body:has(.auth-card) .flash-messages {
+    display: none !important;
+}
