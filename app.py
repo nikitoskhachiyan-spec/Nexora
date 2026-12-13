@@ -916,13 +916,20 @@ def user_profile(user_id):
 # ПРЕДЛОЖЕНИЕ СОТРУДНИЧЕСТВА
 @app.route('/collaborate/<int:user_id>', methods=['POST'])
 def collaborate(user_id):
-
     if 'user_id' not in session:
         flash('Сначала войди в аккаунт.', 'error')
         return redirect(url_for('auth.login'))
 
-    if session['user_id'] == user_id:
-        flash('Нельзя предложить сотрудничество самому себе.', 'error')
+    sender_id = session['user_id']
+
+    if sender_id == user_id:
+        flash('Нельзя отправить предложение самому себе.', 'error')
+        return redirect(url_for('user_profile', user_id=user_id))
+
+    message = clean(request.form.get('message'))
+
+    if not message or len(message) > 2000:
+        flash('Сообщение должно содержать от 1 до 2000 символов.', 'error')
         return redirect(url_for('user_profile', user_id=user_id))
 
     with get_db() as conn:
@@ -931,19 +938,16 @@ def collaborate(user_id):
             (user_id,)
         ).fetchone()
 
-    if target is None:
-        abort(404)
+        if target is None:
+            abort(404)
 
-    message = clean(request.form.get('message'))
+        conn.execute("""
+            INSERT INTO collaboration_requests
+            (sender_id, receiver_id, message)
+            VALUES (?, ?, ?)
+        """, (sender_id, user_id, message))
 
-    if not message:
-        flash('Напиши сообщение перед отправкой.', 'error')
-    else:
-        flash(
-            'Сообщение заполнено. Сохранение предложений добавим отдельным шагом.',
-            'success'
-        )
-
+    flash('Предложение сотрудничества отправлено!', 'success')
     return redirect(url_for('user_profile', user_id=user_id))
 
 

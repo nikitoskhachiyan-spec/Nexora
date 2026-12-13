@@ -71,15 +71,15 @@ def init_auth_db():
             )
         """)
         conn.execute("""
-            CREATE TABLE IF NOT EXISTS reports (
+            CREATE TABLE IF NOT EXISTS collaboration_requests (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                reporter_id INTEGER NOT NULL,
-                reported_user_id INTEGER,
-                reason TEXT NOT NULL,
-                description TEXT DEFAULT '',
+                sender_id INTEGER NOT NULL,
+                receiver_id INTEGER NOT NULL,
+                message TEXT NOT NULL,
                 status TEXT DEFAULT 'new',
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY (reporter_id) REFERENCES users(id)
+                FOREIGN KEY (sender_id) REFERENCES users(id),
+                FOREIGN KEY (receiver_id) REFERENCES users(id)
             )
         """)
 
